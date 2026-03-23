@@ -1,0 +1,90 @@
+package com.exam.examsystem.service;
+import com.itextpdf.layout.element.Table;
+import com.itextpdf.layout.element.Cell;
+import com.itextpdf.layout.properties.TextAlignment;
+import com.itextpdf.layout.properties.UnitValue;
+import com.itextpdf.kernel.pdf.canvas.draw.SolidLine;
+import com.itextpdf.layout.borders.SolidBorder;
+
+import com.exam.examsystem.entity.Registration;
+import com.itextpdf.kernel.pdf.*;
+import com.itextpdf.layout.Document;
+import com.itextpdf.layout.element.Paragraph;
+import org.springframework.stereotype.Service;
+
+import java.io.ByteArrayOutputStream;
+
+@Service
+public class AdmitCardService {
+
+    public byte[] generateAdmitCard(Registration reg) {
+
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        PdfWriter writer = new PdfWriter(out);
+        PdfDocument pdf = new PdfDocument(writer);
+        Document document = new Document(pdf);
+
+        // Header
+        document.add(new Paragraph("ONLINE EXAMINATION ADMIT CARD")
+                .setBold()
+                .setFontSize(18)
+                .setTextAlignment(TextAlignment.CENTER));
+
+        document.add(new Paragraph("Examination Authority")
+                .setTextAlignment(TextAlignment.CENTER));
+
+        document.add(new Paragraph("\n"));
+
+        // Table for candidate details
+        Table table = new Table(new float[]{3, 5});
+        table.setWidth(UnitValue.createPercentValue(100));
+
+        table.addCell(cell("Candidate Name"));
+        table.addCell(cell(reg.getUser().getName()));
+
+        table.addCell(cell("Email ID"));
+        table.addCell(cell(reg.getUser().getEmail()));
+
+        table.addCell(cell("Roll Number"));
+        table.addCell(cell(reg.getRollNumber()));
+
+        table.addCell(cell("Exam Name"));
+        table.addCell(cell(reg.getExam().getExamName()));
+
+        table.addCell(cell("Exam Date"));
+        table.addCell(cell(reg.getExam().getExamDate().toString()));
+
+        document.add(table);
+
+        document.add(new Paragraph("\n"));
+
+        // Instructions
+        document.add(new Paragraph("Important Instructions:")
+                .setBold());
+
+        document.add(new Paragraph(
+                "1. Carry this admit card to the examination center.\n" +
+                        "2. Bring a valid photo ID proof.\n" +
+                        "3. Reach the examination hall at least 30 minutes early.\n" +
+                        "4. Mobile phones and electronic devices are strictly prohibited.\n" +
+                        "5. Any misconduct may lead to disqualification."
+        ));
+
+        document.add(new Paragraph("\n\nController of Examinations")
+                .setTextAlignment(TextAlignment.RIGHT));
+
+        document.close();
+        return out.toByteArray();
+    }
+
+    /* Helper cell style */
+    private Cell cell(String text) {
+        return new Cell()
+                .add(new Paragraph(text))
+                .setPadding(6)
+                .setBorder(new SolidBorder(1));
+    }
+
+
+}
+

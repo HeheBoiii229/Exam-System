@@ -1,0 +1,35 @@
+package com.exam.examsystem.controller;
+
+import com.exam.examsystem.entity.Registration;
+import com.exam.examsystem.repository.RegistrationRepository;
+import com.exam.examsystem.service.AdmitCardService;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.*;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+public class AdmitCardController {
+
+    @Autowired
+    private RegistrationRepository regRepo;
+
+    @Autowired
+    private AdmitCardService admitCardService;
+
+    @GetMapping("/admit-card/{id}")
+    public ResponseEntity<byte[]> downloadAdmitCard(@PathVariable int id) {
+
+        Registration reg = regRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Invalid registration"));
+
+        byte[] pdf = admitCardService.generateAdmitCard(reg);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=admit-card.pdf")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
+    }
+}
+

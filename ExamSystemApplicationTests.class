@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Online Exam Registration</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="card">
+    <h2>Online Exam Registration</h2>
+
+    <form action="/register" method="post">
+        <input type="text" name="name" placeholder="Full Name" required>
+        <input type="email" name="email" placeholder="Email Address" required>
+        <input type="text" name="phone" placeholder="Mobile Number" required>
+
+        <select name="examId" required>
+            <option value="">Select Examination</option>
+            <option th:each="exam : ${exams}"
+                    th:value="${exam.id}"
+                    th:text="${exam.examName}">
+            </option>
+        </select>
+
+        <button type="submit">Register</button>
+    </form>
+</div>
+
+</body>
+</html>
+
+
